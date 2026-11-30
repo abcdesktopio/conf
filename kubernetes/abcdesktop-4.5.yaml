@@ -917,13 +917,20 @@ spec:
         netpol/dns: 'true'
     spec:
       automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 101
       containers:
       - name: openldap
         # abcdesktopio/docker-test-openldap:master
         # is same as https://github.com/rroemhild/docker-test-openldap
-        # but with posixAccount support
-        image: ghcr.io/abcdesktopio/docker-test-openldap:4.5
+        # but with user support
+        image: ghcr.io/abcdesktopio/kube-test-openldap:4.5
         imagePullPolicy: Always
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 100
+          runAsGroup: 101
+          allowPrivilegeEscalation: false
         resources:
           limits:
             cpu: 0.5
@@ -1059,8 +1066,8 @@ spec:
   - name: ldap
     protocol: TCP
     port: 389
-    targetPort: 389
+    targetPort: 10389
   - name: ldaps
     protocol: TCP
     port: 636
-    targetPort: 636
+    targetPort: 10636
