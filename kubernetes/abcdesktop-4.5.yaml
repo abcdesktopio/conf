@@ -939,8 +939,8 @@ spec:
             cpu: 0.1
             memory: 128Mi
         ports:
-          - containerPort: 389
-          - containerPort: 636
+          - containerPort: 10389
+          - containerPort: 10636
 ---
 apiVersion: v1 
 kind: Service 
