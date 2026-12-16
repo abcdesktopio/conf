@@ -278,6 +278,8 @@ spec:
     - ports:
       - port: "8000"
         protocol: TCP
+      - port: "8443"
+        protocol: TCP
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -350,7 +352,7 @@ spec:
     toPorts:
     - ports:
       # cupsd
-      - port: "621"
+      - port: "631"
         protocol: TCP 
       # default pulseaudio websocket audio without webrtc gateway
       - port: "4714"
