@@ -270,8 +270,11 @@ spec:
   ingress:
   - fromEndpoints:
     - matchLabels:
-        "k8s:io.kubernetes.pod.namespace": abcdesktop
         netpol/nginx: 'true'
+    - matchLabels:
+        netpol/pyos: 'true'
+    - matchLabels:
+        netpol/router: 'true'
     - matchLabels:
         "k8s:io.kubernetes.pod.namespace": kube-monitor
         netpol/metrics: 'true'
