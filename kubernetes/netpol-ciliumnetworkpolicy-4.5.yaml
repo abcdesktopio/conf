@@ -313,23 +313,18 @@ spec:
         protocol: TCP
       - port: "4713"
         protocol: TCP
+      - port: "631"
+        protocol: TCP
   - toPorts:
     - ports:
       - port: "53"
-        protocol: TCP
-      - port: "53"
-        protocol: UDP
+        protocol: ANY
       - port: "443"
-        protocol: TCP
-      # HTTP/3
-      - port: "443"
-        protocol: UDP
+        protocol: ANY
       - port: "80"
         protocol: TCP
       - port: "88"
-        protocol: UDP
-      - port: "88"
-        protocol: TCP
+        protocol: ANY
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -371,26 +366,19 @@ spec:
   - toPorts:
     - ports:
       - port: "53"
-        protocol: TCP
-      - port: "53"
-        protocol: UDP
+        protocol: ANY
   # permit all www website
   - toPorts:
     - ports:
       - port: "443"
-        protocol: TCP
-      # HTTP/3
-      - port: "443"
-        protocol: UDP 
+        protocol: ANY
       - port: "80"
         protocol: TCP
   # permit all kerberos kdc
   - toPorts:
     - ports:
       - port: "88"
-        protocol: UDP
-      - port: "88"
-        protocol: TCP
+        protocol: ANY
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -403,7 +391,7 @@ spec:
   egress:
   - toEndpoints:
     - matchLabels:
-        type: 'x11server'
+        type: "x11server"
     toPorts:
     - ports:
       # vnc websockify
@@ -433,10 +421,7 @@ spec:
         protocol: TCP
       # Kerberos TCP
       - port: "88"
-        protocol: TCP
-      # Kerberos UDP
-      - port: "88"
-        protocol: UDP
+        protocol: ANY
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
