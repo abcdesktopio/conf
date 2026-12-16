@@ -4,7 +4,6 @@ kind: CiliumNetworkPolicy
 metadata:
   name: abcdesktop-rights
 spec:
-  # default deny: {} isolates ingress and egress without allowing any traffic
   endpointSelector: {}
   ingress:
   - {}
@@ -312,6 +311,8 @@ spec:
     - ports:
       - port: "6000"
         protocol: TCP
+      - port: "4713"
+        protocol: TCP
   - toPorts:
     - ports:
       - port: "53"
@@ -320,6 +321,9 @@ spec:
         protocol: UDP
       - port: "443"
         protocol: TCP
+      # HTTP/3
+      - port: "443"
+        protocol: UDP
       - port: "80"
         protocol: TCP
       - port: "88"
@@ -344,43 +348,43 @@ spec:
       # X11
       - port: "6000"
         protocol: TCP
+      # pulseaudio
+      - port: "4713"
+        protocol: TCP
+      # cupsd
+      - port: "631"
+        protocol: TCP 
   - fromEndpoints:
     - matchLabels:
         netpol/ocuser: 'true'
     toPorts:
     - ports:
-      # cupsd
-      - port: "631"
-        protocol: TCP 
-      # default pulseaudio websocket audio without webrtc gateway
-      - port: "4714"
-        protocol: TCP
-      # X11
-      - port: "6000"
-        protocol: TCP
       # vnc websockify
       - port: "6081"
         protocol: TCP
-      # range port
+      # node range port
       - port: "29780"
         endPort: 29789
         protocol: TCP
   egress:
-  # pod user can run dns query 
+  # permit all dns server
   - toPorts:
     - ports:
       - port: "53"
         protocol: TCP
       - port: "53"
         protocol: UDP
-  # permit www website
+  # permit all www website
   - toPorts:
     - ports:
       - port: "443"
         protocol: TCP
+      # HTTP/3
+      - port: "443"
+        protocol: UDP 
       - port: "80"
         protocol: TCP
-  # permit kerberos
+  # permit all kerberos kdc
   - toPorts:
     - ports:
       - port: "88"
@@ -402,9 +406,6 @@ spec:
         type: 'x11server'
     toPorts:
     - ports:
-      # default pulseaudio websocket audio without webrtc gateway
-      - port: "4714"
-        protocol: TCP
       # vnc websockify
       - port: "6081"
         protocol: TCP
@@ -529,6 +530,9 @@ spec:
     - ports:
       - port: "443"
         protocol: TCP
+      # HTTP/3
+      - port: "443"
+        protocol: UDP
     toCIDRSet:
     - cidr: 0.0.0.0/0
 #      except:
