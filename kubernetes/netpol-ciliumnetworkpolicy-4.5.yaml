@@ -2,17 +2,6 @@
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
-  name: abcdesktop-rights
-spec:
-  endpointSelector: {}
-  ingress:
-  - {}
-  egress:
-  - {}
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
   name: memcached-rights
 spec:
   endpointSelector:
