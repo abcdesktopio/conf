@@ -1,3 +1,18 @@
+# commented CiliumNetworkPolicy abcdesktop-rights
+# enable abcdesktop-rights to act as an open baseline allowing all ingress and egress 
+# traffic across the namespace unless overridden or restricted by more specific policies.
+# ---
+# apiVersion: cilium.io/v2
+# kind: CiliumNetworkPolicy
+# metadata:
+#   name: abcdesktop-rights
+# spec:
+#   endpointSelector: {}
+#   ingress:
+#   - {}
+#   egress:
+#   - {}
+# ---
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
