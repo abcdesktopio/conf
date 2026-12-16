@@ -1,14 +1,18 @@
----
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
-metadata:
-  name: abcdesktop-rights
-spec:
-  endpointSelector: {}
-  ingress:
-  - {}
-  egress:
-  - {}
+# commented CiliumNetworkPolicy abcdesktop-rights
+# enable abcdesktop-rights to act as an open baseline allowing all ingress and egress 
+# traffic across the namespace unless overridden or restricted by more specific policies.
+# ---
+# apiVersion: cilium.io/v2
+# kind: CiliumNetworkPolicy
+# metadata:
+#   name: abcdesktop-rights
+# spec:
+#   endpointSelector: {}
+#   ingress:
+#   - {}
+#   egress:
+#   - {}
+# ---
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -185,8 +189,8 @@ spec:
         protocol: TCP
   # permit oauth from pyos
   # pyos can connect to all ip address port 443
-  - toCIDR:
-    - 0.0.0.0/0
+  - toEntities:
+    - world
     toPorts:
     - ports:
       - port: "443"
@@ -266,16 +270,17 @@ spec:
   ingress:
   - fromEndpoints:
     - matchLabels:
-        "k8s:io.kubernetes.pod.namespace": abcdesktop
         netpol/nginx: 'true'
+    - matchLabels:
+        netpol/pyos: 'true'
+    - matchLabels:
+        netpol/router: 'true'
     - matchLabels:
         "k8s:io.kubernetes.pod.namespace": kube-monitor
         netpol/metrics: 'true'
     toPorts:
     - ports:
       - port: "8000"
-        protocol: TCP
-      - port: "8443"
         protocol: TCP
 ---
 apiVersion: cilium.io/v2
@@ -315,10 +320,20 @@ spec:
         protocol: TCP
       - port: "631"
         protocol: TCP
-  - toPorts:
+  # permit dns queries to kube-dns
+  - toEndpoints:
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-system
+        k8s-app: kube-dns
+    toPorts:
     - ports:
       - port: "53"
         protocol: ANY
+  # Web and kerberos to the world
+  - toEntities:
+    - world
+    toPorts:
+    - ports:
       - port: "443"
         protocol: ANY
       - port: "80"
@@ -361,22 +376,27 @@ spec:
       - port: "29780"
         endPort: 29789
         protocol: TCP
+      # do not add cupsd tcp:631
+      # only pod application need it
   egress:
-  # permit all dns server
-  - toPorts:
+  # permit dns vers kube-dns
+  - toEndpoints:
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-system
+        k8s-app: kube-dns
+    toPorts:
     - ports:
       - port: "53"
         protocol: ANY
-  # permit all www website
-  - toPorts:
+  # permit www website and kerberos kdc 
+  - toEntities:
+    - world
+    toPorts:
     - ports:
       - port: "443"
         protocol: ANY
       - port: "80"
         protocol: TCP
-  # permit all kerberos kdc
-  - toPorts:
-    - ports:
       - port: "88"
         protocol: ANY
 ---
@@ -414,14 +434,16 @@ spec:
     matchLabels:
       netpol/auth: 'true'
   egress:
-  - toPorts:
+  - toEntities:
+    - world
+    toPorts:
     - ports:
       # HTTPS for OAuth external provider
       - port: "443"
         protocol: TCP
       # Kerberos TCP
       - port: "88"
-        protocol: ANY
+        protocol: ANY  
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -432,31 +454,27 @@ spec:
     matchLabels:
       netpol/ldaps: 'true'
   egress:
-  - toPorts:
+  - toEndpoints:
+    - matchLabels:
+        run: openldap-od
+    toPorts:
     - ports:
-      # LDAP
       - port: "389"
         protocol: TCP
-      # only for test-sldapd
-      - port: "10389"
-        protocol: TCP
-      # LDAPS 
       - port: "636"
         protocol: TCP
-      # only for test-sldapd
+      - port: "10389"
+        protocol: TCP
       - port: "10636"
         protocol: TCP
-# 
-# this list must be more restrictive.
-# customise the toEndpoints value
-#    toEndpoints:
-#    - matchLabels:
-#        "k8s:io.kubernetes.pod.namespace": abcdesktop
-#    toCIDRSet:
-#    - cidr: 0.0.0.0/0
-#      except:
-#      - 10.244.0.0/16
-#      - 192.168.0.0/16
+  - toEntities:
+    - world
+    toPorts:
+    - ports:
+      - port: "389"
+        protocol: TCP
+      - port: "636"
+        protocol: TCP
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -489,7 +507,9 @@ spec:
     matchLabels:
       netpol/smtp: 'true'
   egress:
-  - toPorts:
+  - toEntities:
+    - world
+    toPorts:
     - ports:
       - port: "25"
         protocol: TCP
@@ -497,10 +517,6 @@ spec:
         protocol: TCP
       - port: "465"
         protocol: TCP
-#    toCIDRSet:
-#    - cidr: 0.0.0.0/0
-#      except:
-#      - 10.244.0.0/16
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -511,17 +527,12 @@ spec:
     matchLabels:
       netpol/https: 'true'
   egress:
-  - toPorts:
+  - toEntities:
+    - world
+    toPorts:
     - ports:
       - port: "443"
-        protocol: TCP
-      # HTTP/3
-      - port: "443"
-        protocol: UDP
-    toCIDRSet:
-    - cidr: 0.0.0.0/0
-#      except:
-#      - 10.244.0.0/16
+        protocol: ANY
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -532,7 +543,9 @@ spec:
     matchLabels:
       netpol/cifs: 'true'
   egress:
-  - toPorts:
+  - toEntities:
+    - world
+    toPorts:
     - ports:
       - port: "137"
         protocol: UDP
@@ -544,10 +557,6 @@ spec:
         protocol: TCP
       - port: "2049"
         protocol: TCP
-    toCIDRSet:
-    - cidr: 0.0.0.0/0
-#      except:
-#      - 10.244.0.0/16
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -558,23 +567,14 @@ spec:
     matchLabels:
       netpol/dns: 'true'
   egress:
-  - toPorts:
+  - toEndpoints:
+     - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-system
+        k8s-app: kube-dns
+    toPorts:
     - ports:
       - port: "53"
-        protocol: TCP
-      - port: "53"
-        protocol: UDP
-  # should be better
-  # - toEndpoints:
-  #   - matchLabels:
-  #       "k8s:io.kubernetes.pod.namespace": kube-system
-  #       k8s-app: kube-dns
-  #   toPorts:
-  #   - ports:
-  #     - port: "53"
-  #       protocol: TCP
-  #     - port: "53"
-  #       protocol: UDP
+        protocol: ANY
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
