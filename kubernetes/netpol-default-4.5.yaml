@@ -718,7 +718,7 @@ spec:
   #    - podSelector:
   #        matchLabels:
   #          k8s-app: kube-dns
-  #    - namespaceSelector:
+  #      namespaceSelector:
   #        matchLabels:
   #          kubernetes.io/metadata.name: kube-system
   #  ports:

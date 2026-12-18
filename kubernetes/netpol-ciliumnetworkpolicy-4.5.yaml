@@ -1,0 +1,626 @@
+# commented CiliumNetworkPolicy abcdesktop-rights
+# enable abcdesktop-rights to act as an open baseline allowing all ingress and egress 
+# traffic across the namespace unless overridden or restricted by more specific policies.
+# ---
+# apiVersion: cilium.io/v2
+# kind: CiliumNetworkPolicy
+# metadata:
+#   name: abcdesktop-rights
+# spec:
+#   endpointSelector: {}
+#   ingress:
+#   - {}
+#   egress:
+#   - {}
+# ---
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: memcached-rights
+spec:
+  endpointSelector:
+    matchLabels:
+      run: memcached-od
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        netpol/memcached: 'true'
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-monitor
+        netpol/metrics: 'true'
+    toPorts:
+    - ports:
+      - port: "11211"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: memcached-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/memcached: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        run: memcached-od
+    toPorts:
+    - ports:
+      - port: "11211"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mongodb-rights
+spec:
+  endpointSelector:
+    matchLabels:
+      run: mongodb-od
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        netpol/mongodb: 'true'
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-monitor
+        netpol/metrics: 'true'
+    toPorts:
+    - ports:
+      - port: "27017"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: mongodb-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/mongodb: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        run: mongodb-od
+    toPorts:
+    - ports:
+      - port: "27017"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: console-rights
+spec:
+  endpointSelector:
+    matchLabels:
+      run: console-od
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        netpol/console: 'true'
+    toPorts:
+    - ports:
+      - port: "8000"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: console-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/console: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        run: console-od
+    toPorts:
+    - ports:
+      - port: "8000"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: speedtest-rights
+spec:
+  endpointSelector:
+    matchLabels:
+      run: speedtest-od
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        netpol/speedtest: 'true'
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-monitor
+        netpol/metrics: 'true'
+    toPorts:
+    - ports:
+      - port: "8080"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: speedtest-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/speedtest: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        run: speedtest-od
+    toPorts:
+    - ports:
+      - port: "8080"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pyos-rights
+spec:
+  endpointSelector:
+    matchLabels:
+      run: pyos-od
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        netpol/pyos: 'true'
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-monitor
+        netpol/metrics: 'true'
+    toPorts:
+    - ports:
+      - port: "8000"
+        protocol: TCP
+  egress:
+  # permit pyos to connect to pyos for self syncing 
+  - toEndpoints:
+    - matchLabels:
+        netpol/pyos: 'true'
+    toPorts:
+    - ports:
+      - port: "8000"
+        protocol: TCP
+  # permit oauth from pyos
+  # pyos can connect to all ip address port 443
+  - toEntities:
+    - world
+    toPorts:
+    - ports:
+      - port: "443"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pyos-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/pyos: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        run: pyos-od
+    toPorts:
+    - ports:
+      - port: "8000"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: router-rights
+spec:
+  endpointSelector:
+    matchLabels:
+      run: router-od
+  ingress:
+  - toPorts:
+    - ports:
+      - port: "8443"
+        protocol: TCP
+      - port: "8000"
+        protocol: TCP
+  # - fromEndpoints:
+  #   - matchLabels:
+  #       "k8s:io.kubernetes.pod.namespace": abcdesktop
+  #       netpol/nginx: 'true'
+  #   - matchLabels:
+  #       "k8s:io.kubernetes.pod.namespace": kube-monitor
+  #       netpol/metrics: 'true'
+  #   toPorts:
+  #   - ports:
+  #     - port: "8443"
+  #       protocol: TCP
+  #     - port: "8000"
+  #       protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: router-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/router: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        run: nginx-od
+    toPorts:
+    - ports:
+      - port: "8000"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: nginx-rights
+spec:
+  endpointSelector:
+    matchLabels:
+      run: nginx-od
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        netpol/nginx: 'true'
+    - matchLabels:
+        netpol/pyos: 'true'
+    - matchLabels:
+        netpol/router: 'true'
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-monitor
+        netpol/metrics: 'true'
+    toPorts:
+    - ports:
+      - port: "8000"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: nginx-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/nginx: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        run: nginx-od
+    toPorts:
+    - ports:
+      - port: "8000"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ocapplications-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/ocapplication: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        type: 'x11server'
+    toPorts:
+    - ports:
+      - port: "6000"
+        protocol: TCP
+      - port: "4713"
+        protocol: TCP
+      - port: "631"
+        protocol: TCP
+  # permit dns queries to kube-dns
+  - toEndpoints:
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-system
+        k8s-app: kube-dns
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: ANY
+  # Web and kerberos to the world
+  - toEntities:
+    - world
+    toPorts:
+    - ports:
+      - port: "443"
+        protocol: ANY
+      - port: "80"
+        protocol: TCP
+      - port: "88"
+        protocol: ANY
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ocuser-rights
+spec:
+  endpointSelector:
+    matchLabels:
+      type: 'x11server'
+  ingress:
+  - fromEndpoints:
+    - matchLabels:
+        netpol/ocapplication: 'true'
+    toPorts:
+    - ports:
+      # X11
+      - port: "6000"
+        protocol: TCP
+      # pulseaudio
+      - port: "4713"
+        protocol: TCP
+      # cupsd
+      - port: "631"
+        protocol: TCP 
+  - fromEndpoints:
+    - matchLabels:
+        netpol/ocuser: 'true'
+    toPorts:
+    - ports:
+      # vnc websockify
+      - port: "6081"
+        protocol: TCP
+      # node range port
+      - port: "29780"
+        endPort: 29789
+        protocol: TCP
+      # do not add cupsd tcp:631
+      # only pod application need it
+  egress:
+  # permit dns vers kube-dns
+  - toEndpoints:
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-system
+        k8s-app: kube-dns
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: ANY
+  # permit www website and kerberos kdc 
+  - toEntities:
+    - world
+    toPorts:
+    - ports:
+      - port: "443"
+        protocol: ANY
+      - port: "80"
+        protocol: TCP
+      - port: "88"
+        protocol: ANY
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ocuser-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/ocuser: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        type: "x11server"
+    toPorts:
+    - ports:
+      # vnc websockify
+      - port: "6081"
+        protocol: TCP
+      # reserved
+      - port: "29780"
+        endPort: 29789
+        protocol: TCP
+      # cupsd
+      - port: "631"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: authentication-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/auth: 'true'
+  egress:
+  - toEntities:
+    - world
+    toPorts:
+    - ports:
+      # HTTPS for OAuth external provider
+      - port: "443"
+        protocol: TCP
+      # Kerberos TCP
+      - port: "88"
+        protocol: ANY  
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ldap-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/ldaps: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        run: openldap-od
+    toPorts:
+    - ports:
+      - port: "389"
+        protocol: TCP
+      - port: "636"
+        protocol: TCP
+      - port: "10389"
+        protocol: TCP
+      - port: "10636"
+        protocol: TCP
+  - toEntities:
+    - world
+    toPorts:
+    - ports:
+      - port: "389"
+        protocol: TCP
+      - port: "636"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: ldap-rights
+spec:
+  endpointSelector:
+    matchLabels:
+      run: openldap-od
+  ingress:
+  - toPorts:
+    - ports:
+      - port: "389"
+        protocol: TCP
+      - port: "636"
+        protocol: TCP
+      # Only for openldap demo
+      - port: "10389"
+        protocol: TCP
+      # Only for openldap demo
+      - port: "10636"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: smtp-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/smtp: 'true'
+  egress:
+  - toEntities:
+    - world
+    toPorts:
+    - ports:
+      - port: "25"
+        protocol: TCP
+      - port: "587"
+        protocol: TCP
+      - port: "465"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: https-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/https: 'true'
+  egress:
+  - toEntities:
+    - world
+    toPorts:
+    - ports:
+      - port: "443"
+        protocol: ANY
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: storage-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/cifs: 'true'
+  egress:
+  - toEntities:
+    - world
+    toPorts:
+    - ports:
+      - port: "137"
+        protocol: UDP
+      - port: "138"
+        protocol: UDP
+      - port: "139"
+        protocol: TCP
+      - port: "445"
+        protocol: TCP
+      - port: "2049"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: coredns-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/dns: 'true'
+  egress:
+  - toEndpoints:
+     - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-system
+        k8s-app: kube-dns
+    toPorts:
+    - ports:
+      - port: "53"
+        protocol: ANY
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: apiserver-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/api: 'true'
+  egress:
+  # permit pyos to connect to kubernetes api server
+  - toEntities:
+      - kube-apiserver
+    toPorts:
+    - ports:
+      # for the default Kubernetes API server port
+      - port: "6443"
+        protocol: TCP
+      # for the minikube Kubernetes API server port
+      - port: "8443"
+        protocol: TCP
+  - toCIDR:
+    # for the default Kubernetes API server CIDR
+    - 10.96.0.0/12
+    toPorts:
+    - ports:
+      - port: "443"
+        protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: graylog-permits
+spec:
+  endpointSelector:
+    matchLabels:
+      netpol/graylog: 'true'
+  egress:
+  - toEndpoints:
+    - matchLabels:
+        "k8s:io.kubernetes.pod.namespace": kube-monitor
+        k8s-app: graylog
+    toPorts:
+    - ports:
+      - port: "1514"
+        protocol: UDP
+      - port: "12201"
+        protocol: TCP
+---
