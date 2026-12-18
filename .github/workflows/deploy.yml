@@ -69,7 +69,7 @@ jobs:
           kubectl get pods -n abcdesktop
 
       - name: Pull applications
-        run: | 
+        run: |
           kubernetes/pullapps-${{ env.imagetag }}.sh
 
       - name: Run postman tests
