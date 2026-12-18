@@ -449,10 +449,18 @@ executeclasses : {
     'description': 'default: up to 4 CPU cores and 8Gi',
     'runtimeClassName': None,
     'resources':{
-      'requests':{'memory':"615Mi",'cpu':"600m"},
-      'limits':  {'memory':"8Gi",'cpu':"4000m"}
+      'requests': {'memory':"615Mi",'cpu':"600m"},
+      'limits': {'memory':"4Gi",'cpu':"2000m"}
     },
-    # if you need to set resouce values for each container
+    'containers': {
+       'init':      { 'resources': { 'requests':{'memory':"64Mi",  'cpu':"200m"} } },
+       'graphical': { 'resources': { 'requests':{'memory':"256Mi", 'cpu':"200m"} } },
+       'sound':     { 'resources': { 'requests':{'memory':"64Mi",  'cpu':"200m"} } },
+       'filer':     { 'resources': { 'requests':{'memory':"64Mi",  'cpu':"200m"} } },
+       'printer':   { 'resources': { 'requests':{'memory':"64Mi",  'cpu':"200m"} } }
+    }
+    # if you need to set resouces limit values for each container
+    #  we use limit on the pod by default
     # 'containers': {
     #  'init':      { 'resources': { 'requests':{'memory':"64Mi",  'cpu':"200m"}, 'limits':  {'memory':"256Mi", 'cpu':"300m"  }} },
     #  'graphical': { 'resources': { 'requests':{'memory':"256Mi", 'cpu':"200m"}, 'limits':  {'memory':"4Gi",   'cpu':"1000m" }} },
