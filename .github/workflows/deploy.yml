@@ -35,28 +35,13 @@ jobs:
         with:
             ref: main
 
-      # - name: clone kube-tools branch release
-      #   uses: actions/checkout@v4
-      #   with:
-      #     repository: 'jfv-opensource/kube-tools.git'
-      #     path: 'kube-tools'
-      #     ref: 'release'
-
       - name: Start minikube
         uses: medyagh/setup-minikube@latest
         with:
           cache: false
 
       - name: Try the cluster!
-        run: kubectl get pods -A
-
-      # Install kubernetes cluster 
-      # Install abcdesktop 
-      # Run postman tests
-      # Each step runs in its own process in the runner environment
-      # - name: Setup kubernetes
-      #   run: |
-      #     cd kube-tools && sudo ./km --apply
+        run: kubectl get node
 
       - name: Install abcdesktop
         run: |
@@ -67,9 +52,11 @@ jobs:
           kubectl get pods -n abcdesktop
           kubernetes/samples/create_pod.sh
           kubectl get pods -n abcdesktop
-
-      - name: Pull applications
-        run: | 
+          
+      - name: pull applications
+        run: |
+          ls -la 
+          ls -la kubernetes
           kubernetes/pullapps-${{ env.imagetag }}.sh
 
       - name: Run postman tests
