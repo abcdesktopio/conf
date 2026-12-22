@@ -94,7 +94,7 @@ jobs:
             fi
           done
           
-          echo "| ${{ matrix.k8s }} | ${{ steps.run_tests.outcome }} | ${IMGS:-Aucune image} |" > row-${{ matrix.k8s }}.md
+          echo "| ${{ matrix.k8s }} | ${{ steps.run_tests.outcome }} | ${IMGS:-No screenshot} |" > row-${{ matrix.k8s }}.md
 
       - name: Upload row and screenshots
         uses: actions/upload-artifact@v4
