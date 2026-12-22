@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        k8s: ['v1.29.0', 'v1.30.0', 'v1.31.0']
+        k8s: ['v1.31', 'v1.32', 'v1.33', '1.34', '1.35', '1.36', '1.37', '1.38' ]
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v4
@@ -80,12 +80,31 @@ jobs:
         if: always()
         with: { name: "row-${{ matrix.k8s }}", path: "row-${{ matrix.k8s }}.md" }
 
-      - name: Upload selenuim webdriver screenshots
+      - name: Save row result with screenshots
+        if: always()
+        run: |
+          mkdir -p screens-${{ matrix.k8s }}
+          cp -r ./tests/screens/* screens-${{ matrix.k8s }}/ 2>/dev/null || true
+          
+          IMGS=""
+          for img in screens-${{ matrix.k8s }}/*; do
+            if [ -f "$img" ]; then
+              FILENAME=$(basename "$img")
+              IMGS="$IMGS ![${FILENAME}](docs/screens/${{ matrix.k8s }}/${FILENAME}) "
+            fi
+          done
+          
+          echo "| ${{ matrix.k8s }} | ${{ steps.run_tests.outcome }} | ${IMGS:-Aucune image} |" > row-${{ matrix.k8s }}.md
+
+      - name: Upload row and screenshots
         uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: selenium-webdriver-screenshots-${{ matrix.k8s }}
-          path: ./tests/screens/
-  
+          name: "result-${{ matrix.k8s }}"
+          path: |
+            row-${{ matrix.k8s }}.md
+            screens-${{ matrix.k8s }}/
+
   report:
     needs: test-k8s
     if: always()
@@ -104,16 +123,38 @@ jobs:
           pattern: "row-*"
           merge-multiple: true
 
-      - name: Build Markdown report
+      - name: Build Markdown report with thumbnails
         run: |
-          printf "| Kubernetes | Statut |\n| :--- | :--- |\n" > test-results.md
-          cat row-*.md >> test-results.md
+          rm -rf docs/screens
+          mkdir -p docs/screens
+
+          printf "| Kubernetes | Statut | Captures d'écran |\n| :--- | :--- | :--- |\n" > test-results.md
+
+          for row_file in $(ls row-*.md | sort); do
+            VER=$(echo "$row_file" | sed -E 's/row-(.*)\.md/\1/')
+            STATUS=$(awk -F'|' '{gsub(/ /, "", $3); print $3}' "$row_file")
+
+            mkdir -p "docs/screens/$VER"
+            if [ -d "screens-$VER" ]; then
+              mv "screens-$VER"/* "docs/screens/$VER/" 2>/dev/null || true
+            fi
+
+            THUMBS=""
+            for img in $(find "docs/screens/$VER" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | sort); do
+              NAME=$(basename "$img")
+              THUMBS="${THUMBS}<a href=\"${img}\"><img src=\"${img}\" alt=\"${NAME}\" width=\"180\"/></a> "
+            done
+
+            [ -z "$THUMBS" ] && THUMBS="_Aucune capture_"
+            echo "| ${VER} | ${STATUS} | ${THUMBS} |" >> test-results.md
+          done
+
           cat test-results.md >> $GITHUB_STEP_SUMMARY
-          rm -f row-*.md
+          rm -rf row-*.md screens-*
 
       - name: Commit results file
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           pull_before_push: true
           commit_message: "docs: update Kubernetes compatibility test results [skip ci]"
-          file_pattern: "test-results.md"
+          file_pattern: "test-results.md docs/screens"
