@@ -55,10 +55,12 @@ jobs:
           
       - name: pull applications
         run: |
-          ls -la 
-          ls -la kubernetes
           kubernetes/pullapps-${{ env.imagetag }}.sh
 
+      - name: list applications
+        run: |
+          curl http://localhost:30443/API/manager/buildapplist
+          
       - name: Run postman tests
         run: |
           kubernetes/run_postmantest-3.1.sh
