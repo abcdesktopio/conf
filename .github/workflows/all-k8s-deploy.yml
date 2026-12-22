@@ -72,14 +72,6 @@ jobs:
           cd tests
           npm run test:${{ env.imagetag }} -- --url="$URL" --version="$VERSION"
 
-      - name: Save row result
-        if: always()
-        run: echo "| ${{ matrix.k8s }} | ${{ steps.run_tests.outcome }} |" > row-${{ matrix.k8s }}.md
-        
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "row-${{ matrix.k8s }}", path: "row-${{ matrix.k8s }}.md" }
-
       - name: Save row result with screenshots
         if: always()
         run: |
