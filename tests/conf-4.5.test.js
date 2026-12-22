@@ -195,15 +195,15 @@ describe('abcdesktop services tests', function(){
       await firefox.click();
       let applicationstatus = await driver.findElement(webdriver.By.id("applicationstatus"));
       // await driver.wait(webdriver.until.elementIsVisible(applicationstatus), 3000);
-      await new Promise((r) => setTimeout(r, 2000));
+      // web wait for two minutes to pull firefox image
+      // and start the application 
+      await new Promise((r) => setTimeout(r, 120000));
       let encodedString = await driver.takeScreenshot();
       await fs.writeFile('./screens/fry-desktop-firefox.png', encodedString, 'base64');
     }, 30000)
 
 
     it("open logout modal", async function(){
-
-
       let abcdesktop_control_bar_handle = await driver.findElement(webdriver.By.id("abcdesktop_control_bar_handle"));
       await driver.wait(webdriver.until.elementIsVisible(abcdesktop_control_bar_handle), 20000);
       await abcdesktop_control_bar_handle.click();
