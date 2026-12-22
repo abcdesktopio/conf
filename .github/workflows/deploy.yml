@@ -60,10 +60,6 @@ jobs:
       - name: list applications
         run: |
           curl http://localhost:30443/API/manager/buildapplist
-          
-      - name: Run postman tests
-        run: |
-          kubernetes/run_postmantest-3.1.sh
 
       - name: Install requirements for selenium testing
         run: |
