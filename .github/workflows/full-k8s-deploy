@@ -36,7 +36,7 @@ jobs:
         with:
           kubernetes-version: ${{ matrix.k8s }}
 
-            - name: Try the cluster!
+      - name: Try the cluster!
         run: kubectl get node
 
       - name: Install abcdesktop
