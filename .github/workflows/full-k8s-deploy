@@ -1,0 +1,115 @@
+# This is a basic workflow to help you get started with Actions
+
+name: CI-deploy
+
+# Controls when the workflow will run
+on:
+  # Triggers the workflow on push or pull request events but only for the "main" branch
+  push:
+    branches: [ "main" ]
+
+  repository_dispatch:
+    types: dispatch-to-conf
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+env: 
+    imagetag: "${{ vars.ABCDESKTOP_LATEST_RELEASE }}"
+    repo: "${{ github.event.client_payload.repo || github.event.repository.name }}"
+
+jobs:
+  test-k8s:
+    runs-on: ubuntu-latest
+    id: run_tests
+    strategy:
+      fail-fast: false
+      matrix:
+        k8s: ['v1.29.0', 'v1.30.0', 'v1.31.0']
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v4
+        with:
+            ref: main
+            
+      - uses: medyagh/setup-minikube@latest
+        with:
+          kubernetes-version: ${{ matrix.k8s }}
+
+            - name: Try the cluster!
+        run: kubectl get node
+
+      - name: Install abcdesktop
+        run: |
+          kubernetes/install-${{ env.imagetag }}.sh --timeout 1800s --force --imagepullpolicy Always 
+      
+      - name: get pods
+        run: |
+          kubectl get pods -n abcdesktop
+          kubernetes/samples/create_pod.sh
+          kubectl get pods -n abcdesktop
+          
+      - name: pull applications
+        run: |
+          kubernetes/pullapps-${{ env.imagetag }}.sh
+
+      - name: list applications
+        run: |
+          curl http://localhost:30443/API/manager/buildapplist
+
+      - name: Install requirements for selenium testing
+        run: |
+          ./tests/install-tests.sh
+
+      - name: Run selenium tests
+        run: |
+          HOST=$(hostname -I 2>/dev/null)
+          IP=$(echo "$HOST"|awk '{print $1}')
+          URL="http://$IP:30443/"
+          VERSION=$(echo ${{ env.imagetag }})
+          echo "current abcdesktop URL is $URL"
+          echo "current abcdesktop version is $VERSION"
+          cd tests
+          npm run test:${{ env.imagetag }} -- --url="$URL" --version="$VERSION"
+
+      - name: Save row result
+          if: always()
+          run: echo "| ${{ matrix.k8s }} | ${{ steps.run_tests.outcome }} |" > row-${{ matrix.k8s }}.md
+      - uses: actions/upload-artifact@v4
+          if: always()
+          with: { name: "row-${{ matrix.k8s }}", path: "row-${{ matrix.k8s }}.md" }
+
+      - name: Upload selenuim webdriver screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-webdriver-screenshots-${{ matrix.k8s }}
+          path: ./tests/screens/
+  
+  report:
+    needs: test-k8s
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      - name: Download test result rows
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "row-*"
+          merge-multiple: true
+
+      - name: Build Markdown report
+        run: |
+          printf "| Kubernetes | Statut |\n| :--- | :--- |\n" > test-results.md
+          cat row-*.md >> test-results.md
+          cat test-results.md >> $GITHUB_STEP_SUMMARY
+          rm -f row-*.md
+
+      - name: Commit results file
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "docs: update Kubernetes compatibility test results [skip ci]"
+          file_pattern: "test-results.md"
