@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "description": "test module for conf",
   "scripts": {
-    "test": "jest --bail"
+    "test": "jest --bail",
+    "test:4.5": "jest --bail conf-4.5.test.js"
   },
   "author": "Matteo BEGHELLI",
   "license": "ISC",
   "devDependencies": {
     "jest": "^29.7.0",
-    "selenium-webdriver": "^4.23.0"
+    "selenium-webdriver": "^4.55.0"
   }
 }
