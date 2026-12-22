@@ -1,10 +1,10 @@
-| Kubernetes | Statut | Captures d'écran |
+| Kubernetes version | Test result statut | Screenshots |
 | :--- | :--- | :--- |
-| 1.34 | success | _Aucune capture_ |
-| 1.35 | success | _Aucune capture_ |
-| 1.36 | success | _Aucune capture_ |
-| 1.37 | success | _Aucune capture_ |
-| 1.38 | skipped | _Aucune capture_ |
-| v1.31 | success | _Aucune capture_ |
-| v1.32 | success | _Aucune capture_ |
-| v1.33 | success | _Aucune capture_ |
+| v1.31 | cancelled | _No screenshot_ |
+| v1.32 | cancelled | _No screenshot_ |
+| v1.33 | cancelled | _No screenshot_ |
+| v1.34 | cancelled | _No screenshot_ |
+| v1.35 | cancelled | _No screenshot_ |
+| v1.36 | cancelled | _No screenshot_ |
+| v1.37 | cancelled | _No screenshot_ |
+| v1.38 | skipped | _No screenshot_ |
