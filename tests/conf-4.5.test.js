@@ -200,7 +200,7 @@ describe('abcdesktop services tests', function(){
       await new Promise((r) => setTimeout(r, 120000));
       let encodedString = await driver.takeScreenshot();
       await fs.writeFile('./screens/fry-desktop-firefox.png', encodedString, 'base64');
-    }, 30000)
+    }, 150000)
 
 
     it("open logout modal", async function(){
