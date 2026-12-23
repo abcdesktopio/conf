@@ -17,19 +17,25 @@ const getArg = (name) => {
 
 const URL =  process.env.URL || getArg('url');
 const VERSION =  process.env.VERSION || getArg('version');
-
-if (!URL) {
-  throw new Error('Missing required --url= argument');
-}
-if (!VERSION) {
-  throw new Error('Missing required --version= argument');
-}
+const TAKE_FAILED_SCREENSHOTS = process.env.TAKE_FAILED_SCREENSHOTS ||  getArg('takefailedscreenshots');
 
 console.log(`Testing URL: ${URL}`);
 console.log(`Testing VERSION: ${VERSION}`);
+console.log(`Testing TAKE_FAILED_SCREENSHOTS: ${TAKE_FAILED_SCREENSHOTS}`);
+
 
 describe('abcdesktop services tests', function(){
   var driver;
+  var screenhost_prefix_counter = 97; // ascii code 97 -> a
+  
+  async function take_a_screenshot( filename, is_success_screenshot=true ) {
+      if (TAKE_FAILED_SCREENSHOTS || is_success_screenshot) {
+      	const screenshot_filename = './screens/' + String.fromCharCode(screenhost_prefix_counter) + '_' + filename;
+      	screenhost_prefix_counter = screenhost_prefix_counter + 1;
+      	let encodedString = await driver.takeScreenshot();
+      	await fs.writeFile(screenshot_filename, encodedString, 'base64');
+      }
+  }
   
   beforeAll(async function(){
     // create Chrome driver with specified options 
@@ -59,9 +65,7 @@ describe('abcdesktop services tests', function(){
         expect(className.includes("hide")).toBe(false);
       });
       
-      
-      let encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/login-page.png', encodedString, 'base64');
+      await take_a_screenshot( 'login-page.png' ); 
     }, 300000)
 
     it('click on connect with empty user field, should display "user can not be an empty string', async function(){
@@ -78,8 +82,7 @@ describe('abcdesktop services tests', function(){
         expect(text).toBe("user can not be an empty string");
       });
 
-      let encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/login-page-no-user.png', encodedString, 'base64');
+      await take_a_screenshot( 'login-page-no-user.png', false );
     })
 
     it('click on connect with empty password field, should display "password can not be an empty string', async function(){
@@ -96,9 +99,7 @@ describe('abcdesktop services tests', function(){
       await status_text.getText().then(function(text){
         expect(text).toBe("password can not be an empty string");
       });
-
-      let encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/login-page-no-pwd.png', encodedString, 'base64');
+      await take_a_screenshot( 'login-page-no-pwd.png', false );
     })
 
     it("try to login with bad creditentials", async function(){
@@ -118,8 +119,7 @@ describe('abcdesktop services tests', function(){
       await status_text.getText().then(function(text){
         expect(text).toBe("invalidCredentials");
       });
-      let encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/login-page-bad-creditentials.png', encodedString, 'base64');
+      await take_a_screenshot( 'login-page-bad-creditentials.png', false );
     })
 
     it("login as fry", async function(){
@@ -139,8 +139,7 @@ describe('abcdesktop services tests', function(){
       await loginScreen.getAttribute("class").then(function(className){
         expect(className.includes("hide")).toBe(true);
       });
-      let encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/fry-desktop.png', encodedString, 'base64');
+      await take_a_screenshot( 'fry-desktop.png' );
     }, 300000)
 
     it("open menu", async function(){
@@ -151,32 +150,27 @@ describe('abcdesktop services tests', function(){
       let noVNC_canvas = await driver.findElement(webdriver.By.id("noVNC_canvas"));
       // wait for the noVNC_canvas fully loaded
       await driver.wait(webdriver.until.elementIsVisible(noVNC_canvas), 20000);
-      let encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/fry-desktop-noVNC_canvas.png', encodedString, 'base64');
+      await take_a_screenshot( 'fry-desktop-noVNC_canvas.png' );
       // console.log(' noVNC_canvas fully loaded '); 
 
       let abcdesktop_control_bar_handle = await driver.findElement(webdriver.By.id("abcdesktop_control_bar_handle"));
       await driver.wait(webdriver.until.elementIsVisible(abcdesktop_control_bar_handle), 20000);
       await abcdesktop_control_bar_handle.click();
-      encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/fry-desktop-abcdesktop_control_bar_handle.png', encodedString, 'base64');
-      // console.log(' abcdesktop_control_bar_handle fully loaded ');
+      await take_a_screenshot( 'fry-desktop-abcdesktop_control_bar_handle.png');
        
       let name = await driver.findElement(webdriver.By.id("name"));
       await driver.wait(webdriver.until.elementIsVisible(name), 20000);
       // wait for the menu to be open before taking screenshot
       await name.click();
       await new Promise((r) => setTimeout(r, 2000));
-      encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/fry-desktop-name.png', encodedString, 'base64');
+      await take_a_screenshot( 'fry-desktop-name.png' );
       // console.log(' name fully loaded ');
 
     }, 30000);
 
     it("open appstore", async function(){
       // get applications button element
-      let encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/fry-desktop-before-appstore.png', encodedString, 'base64');
+      // await take_a_screenshot( 'fry-desktop-before-appstore.png' );
       // wait for the application menu to be dynamicaly created
       let appstore = await driver.findElement(webdriver.By.id("appstore"));
       await driver.wait(webdriver.until.elementIsVisible(appstore,20000));
@@ -184,8 +178,7 @@ describe('abcdesktop services tests', function(){
       
       let applicationsname = await driver.findElement(webdriver.By.id("applications-name"));
       await driver.wait(webdriver.until.elementIsVisible(applicationsname,20000));
-      encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/fry-desktop-after-appstore.png', encodedString, 'base64');
+      await take_a_screenshot( 'fry-desktop-after-appstore.png' );
     }, 30000)
 
 
@@ -198,8 +191,7 @@ describe('abcdesktop services tests', function(){
       // web wait for two minutes to pull firefox image
       // and start the application 
       await new Promise((r) => setTimeout(r, 120000));
-      let encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/fry-desktop-firefox.png', encodedString, 'base64');
+      await take_a_screenshot( 'fry-desktop-firefox.png' );
     }, 150000)
 
 
@@ -207,8 +199,7 @@ describe('abcdesktop services tests', function(){
       let abcdesktop_control_bar_handle = await driver.findElement(webdriver.By.id("abcdesktop_control_bar_handle"));
       await driver.wait(webdriver.until.elementIsVisible(abcdesktop_control_bar_handle), 20000);
       await abcdesktop_control_bar_handle.click();
-      let encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/fry-desktop-abcdesktop_control_bar_handle_logout.png', encodedString, 'base64');
+      await take_a_screenshot( 'fry-desktop-abcdesktop_control_bar_handle_logout.png' );
       // console.log(' abcdesktop_control_bar_handle fully loaded ');
 
       // get logout modal element
@@ -218,8 +209,7 @@ describe('abcdesktop services tests', function(){
 
       let logoff_button = await driver.findElement(webdriver.By.className("btn button-log-off")); 
       await driver.wait(webdriver.until.elementIsVisible(logoff_button), 300000);
-      encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/fry-desktop-logout-modal-open.png', encodedString, 'base64');
+      await take_a_screenshot( 'fry-desktop-logout-modal-open.png' );
     }, 300000)
 
     it("perform logoff", async function(){
@@ -229,8 +219,7 @@ describe('abcdesktop services tests', function(){
       // disconnect from the session and take a screenshot
       await logoff_button.click();
       await driver.navigate().refresh();
-      let encodedString = await driver.takeScreenshot();
-      await fs.writeFile('./screens/login-page-after-logoff.png', encodedString, 'base64');
+      await take_a_screenshot( 'login-page-after-logoff.png' );
     }, 300000)
 
 });
