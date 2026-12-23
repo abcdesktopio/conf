@@ -133,7 +133,7 @@ jobs:
             fi
 
             THUMBS=""
-            for img in $(find "docs/screens/$VER" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \)); do
+            for img in $(find "docs/screens/$VER" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | sort ); do
               NAME=$(basename "$img")
               THUMBS="${THUMBS}<a href=\"${img}\"><img src=\"${img}\" alt=\"${NAME}\" width=\"180\"/></a>"
             done
