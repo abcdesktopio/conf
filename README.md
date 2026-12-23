@@ -1,6 +1,7 @@
 # conf
 
 [![CI-deploy](https://github.com/abcdesktopio/conf/actions/workflows/deploy.yml/badge.svg)](https://github.com/abcdesktopio/conf/actions/workflows/deploy.yml)
+[![all-k8s-release-deploy](https://github.com/abcdesktopio/conf/actions/workflows/all-k8s-deploy.yml/badge.svg)](https://github.com/abcdesktopio/conf/actions/workflows/all-k8s-deploy.yml)
 
 ## Configuration files for abcdesktop
 
