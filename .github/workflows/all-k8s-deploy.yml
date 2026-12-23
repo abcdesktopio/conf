@@ -82,7 +82,7 @@ jobs:
           for img in screens-${{ matrix.k8s }}/*; do
             if [ -f "$img" ]; then
               FILENAME=$(basename "$img")
-              IMGS="$IMGS ![${FILENAME}](docs/screens/${{ matrix.k8s }}/${FILENAME}) "
+              IMGS="$IMGS ![${FILENAME}](img/screens/${{ matrix.k8s }}/${FILENAME}) "
             fi
           done
           
@@ -117,8 +117,8 @@ jobs:
 
       - name: Build Markdown report with thumbnails
         run: |
-          rm -rf docs/screens
-          mkdir -p docs/screens
+          rm -rf img/screens
+          mkdir -p img/screens
 
           printf "| Kubernetes version | Test result statut | Screenshots |\n| :--- | :--- | :--- |\n" > test-results-screenshot.md
           printf "| Kubernetes version | Test result statut |\n| :--- | :--- |\n" > test-results.md
@@ -127,13 +127,13 @@ jobs:
             VER=$(echo "$row_file" | sed -E 's/row-(.*)\.md/\1/')
             STATUS=$(awk -F'|' '{gsub(/ /, "", $3); print $3}' "$row_file")
 
-            mkdir -p "docs/screens/$VER"
+            mkdir -p "img/screens/$VER"
             if [ -d "screens-$VER" ]; then
-              mv "screens-$VER"/* "docs/screens/$VER/" 2>/dev/null || true
+              mv "screens-$VER"/* "img/screens/$VER/" 2>/dev/null || true
             fi
 
             THUMBS=""
-            for img in $(find "docs/screens/$VER" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | sort ); do
+            for img in $(find "img/screens/$VER" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) | sort ); do
               NAME=$(basename "$img")
               THUMBS="${THUMBS}<a href=\"${img}\"><img src=\"${img}\" alt=\"${NAME}\" width=\"180\"/></a>"
             done
@@ -150,5 +150,5 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           pull_before_push: true
-          commit_message: "docs: update Kubernetes compatibility test results [skip ci]"
-          file_pattern: "test-results.md test-results-screenshot.md docs/screens"
+          commit_message: "img: update Kubernetes compatibility test results [skip ci]"
+          file_pattern: "test-results.md test-results-screenshot.md img/screens"
