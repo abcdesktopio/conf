@@ -1,7 +1,7 @@
 | Kubernetes version | Test result statut |
 | :--- | :--- |
 | v1.28 | success |
-| v1.29 | success |
+| v1.29 | failure |
 | v1.30 | success |
 | v1.31 | success |
 | v1.32 | success |
