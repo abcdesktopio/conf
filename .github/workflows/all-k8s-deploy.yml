@@ -69,6 +69,7 @@ jobs:
           VERSION=$(echo ${{ env.imagetag }})
           echo "current abcdesktop URL is $URL"
           echo "current abcdesktop version is $VERSION"
+          kubectl version > kubernetes.version.txt
           cd tests
           npm run test:${{ env.imagetag }} -- --url="$URL" --version="$VERSION"
 
@@ -76,6 +77,7 @@ jobs:
         if: always()
         run: |
           mkdir -p screens-${{ matrix.k8s }}
+          cp kubernetes.version.txt screens-${{ matrix.k8s }}
           cp -r ./tests/screens/* screens-${{ matrix.k8s }}/ 2>/dev/null || true
           
           IMGS=""
