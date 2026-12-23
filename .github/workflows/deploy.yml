@@ -40,20 +40,6 @@ jobs:
         with:
           cache: false
 
-      - name: Build Markdown report with thumbnails
-        run: |
-          rm -rf img/screens
-          mkdir -p img/screens
-
-          printf "## Kubernetes supported versions\n" > test-results.md
-          printf "## Kubernetes supported versions\n" > test-results-screenshot.md
-          printf "* Selenium tests results source conf/tests/conf-${{ env.imagetag }}.test.js \n" >> test-results.md
-          printf "* Selenium tests results source conf/tests/conf-${{ env.imagetag }}.test.js \n" >> test-results-screenshot.md
-          printf "| Kubernetes version | Test result status |\n| :--- | :--- |\n" >> test-results.md
-          printf "| Kubernetes version | Test result status | Screenshots |\n| :--- | :--- | :--- |\n" >> test-results-screenshot.md
-
-
-
       - name: Try the cluster!
         run: kubectl get node
 
