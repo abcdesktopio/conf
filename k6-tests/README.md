@@ -189,7 +189,7 @@ The test thresholds are:
 
 Exit codes: `0` if the thresholds are met, `99` if a threshold is exceeded (k6 indicates this in the summary).
 
-Check that the socket is `establised`
+Check that the socket on tcp port `6081` is `ESTABLISHED`
 
 Replace `hermes-c4e0a` by the name of your hermes pod.
 
